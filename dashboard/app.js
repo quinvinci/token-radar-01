@@ -177,6 +177,27 @@
     );
   }
 
+  function heroStrip() {
+    var top = DATA.rows.slice().sort(function (a, b) { return b.implied_value_usd - a.implied_value_usd; }).slice(0, 3);
+    var cards = top.map(function (r, i) {
+      var growth = r.change_7d === null ? 'n/a' : fmtPct(r.change_7d);
+      var gcls = r.change_7d === null ? '' : r.change_7d >= 0 ? 'pos' : 'neg';
+      return el('button', { class: 'hero-card', type: 'button', onclick: function () { openDetail(r.slug); } },
+        el('span', { class: 'hero-rank', text: '#' + (i + 1) }),
+        el('span', { class: 'hero-name', text: r.name }),
+        el('span', { class: 'hero-implied num', text: fmtUsd(r.implied_value_usd) }),
+        el('span', { class: 'hero-meta' },
+          el('span', { class: 'sub', text: (r.category || 'Other') + ' · TVL ' + fmtUsd(r.tvl_usd) }),
+          el('span', { class: 'num ' + gcls, text: growth + ' 7d' })
+        )
+      );
+    });
+    return el('section', { class: 'hero' },
+      el('div', { class: 'hero-head' }, el('h2', { text: 'Top implied value' }), el('span', { class: 'sub', text: 'the three strongest pre-token plays, ranked by the model' })),
+      el('div', { class: 'hero-grid' }, cards)
+    );
+  }
+
   function controls() {
     var categories = Array.from(new Set(DATA.rows.map(function (r) { return r.category || 'Other'; }))).sort();
     var search = el('input', { type: 'search', id: 'q', placeholder: 'Search name, category or chain', value: state.q, 'aria-label': 'Search the board' });
@@ -348,6 +369,7 @@
     var shell = el('div', { class: 'shell' });
     shell.appendChild(header());
     shell.appendChild(lede());
+    shell.appendChild(heroStrip());
     shell.appendChild(controls());
     shell.appendChild(state.tab === 'pre-token' ? boardTable() : liveTable());
     if (state.tab === 'pre-token') shell.appendChild(modelPanel());
